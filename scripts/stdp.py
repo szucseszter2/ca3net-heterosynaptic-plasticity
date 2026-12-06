@@ -58,7 +58,7 @@ def learning(spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, w_init):
     STDP.connect(condition="i!=j", p=connection_prob_PC)
     STDP.w = w_init
 
-    run(400*second, report="text")
+    run(800*second, report="text") #405!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
     weightmx = np.zeros((nPCs, nPCs))
     weightmx[STDP.i[:], STDP.j[:]] = STDP.w[:]
@@ -97,7 +97,7 @@ if __name__ == "__main__":
 
     spiking_neurons, spike_times = load_spike_trains(os.path.join(base_path, "files", f_in))
 
-    weightmx = learning(spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, w_init)
+    weightmx = learning(spiking_neurons, spike_times, taup, taum, Ap, Am, wmax*10, w_init)#------
     weightmx *= scale_factor  # quick and dirty additional scaling! (in an ideal world the STDP parameters should be changed to include this scaling...)
     save_wmx(weightmx, os.path.join(base_path, "files", f_out))
 

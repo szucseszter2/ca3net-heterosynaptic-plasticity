@@ -1,4 +1,4 @@
-# -*- coding: utf8 -*-
+ # -*- coding: utf8 -*-
 """
 Generates hippocampal like spike trains (see also helper file: `poisson_proc.py`)
 authors: András Ecker, Eszter Vértes, Szabolcs Káli last update: 10.2018
@@ -15,10 +15,10 @@ base_path = os.path.sep.join(os.path.abspath(__file__).split(os.path.sep)[:-2])
 
 outfield_rate = 0.1  # avg. firing rate outside place field [Hz]
 infield_rate = 20.0  # avg. in-field firing rate [Hz]
-t_max = 405.0  # [s]
+t_max = 2025.0  # [s] # 405.0 s
 
 
-def generate_spike_train(n_neurons, place_cell_ratio, linear, ordered=True, seed=1234):
+def generate_spike_train(n_neurons, place_cell_ratio, linear, ordered=True, seed=1234, dir_name=base_path):
     """
     Generates hippocampal like spike trains (used later for learning the weights via STDP)
     :param n_neurons: #{neurons}
@@ -47,9 +47,9 @@ def generate_spike_train(n_neurons, place_cell_ratio, linear, ordered=True, seed
 
         if linear:
             phi_starts -= 0.1*np.pi  # shift half a PF against boundary effects (mid_PFs will be in [0, 2*np.pi]...)
-            pklf_name = os.path.join(base_path, "files", "PFstarts_%s_linear.pkl"%place_cell_ratio)
+            pklf_name = os.path.join(dir_name, "PFstarts_%s_linear.pkl"%place_cell_ratio)
         else:
-            pklf_name = os.path.join(base_path, "files", "PFstarts_%s.pkl"%place_cell_ratio)
+            pklf_name = os.path.join(dir_name, "PFstarts_%s.pkl"%place_cell_ratio)
 
     else:
         np.random.seed(seed+1)
@@ -59,9 +59,9 @@ def generate_spike_train(n_neurons, place_cell_ratio, linear, ordered=True, seed
 
         if linear:
             phi_starts -= 0.1*np.pi  # shift half a PF against boundary effects (mid_PFs will be in [0, 2*np.pi]...)
-            pklf_name = os.path.join(base_path, "files", "PFstarts_%s_linear_no.pkl"%place_cell_ratio)
+            pklf_name = os.path.join(dir_name, "PFstarts_%s_linear_no.pkl"%place_cell_ratio)
         else:
-            pklf_name = os.path.join(base_path, "files", "PFstarts_%s_no.pkl"%place_cell_ratio)
+            pklf_name = os.path.join(dir_name, "PFstarts_%s_no.pkl"%place_cell_ratio)
 
 
     place_fields = {neuron_id:phi_starts[i] for i, neuron_id in enumerate(place_cells)}
@@ -73,7 +73,7 @@ def generate_spike_train(n_neurons, place_cell_ratio, linear, ordered=True, seed
         if neuron_id in place_fields:
             spike_train = inhom_poisson(infield_rate, t_max, place_fields[neuron_id], linear, seed)
         else:
-            spike_train = hom_poisson(outfield_rate, 100, t_max, seed)
+            spike_train = hom_poisson(outfield_rate, 500, t_max, seed) #100!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         spike_trains.append(spike_train)
         seed += 1
 
@@ -86,11 +86,16 @@ if __name__ == "__main__":
     place_cell_ratio = 0.5
     linear = True
 
+    dir_name= os.path.join(base_path, "proc_12_11_22")
+    os.makedirs(dir_name, exist_ok=True)
+    gen_spike_dir_name=os.path.join(dir_name, "gen_spike")
+    os.makedirs(gen_spike_dir_name, exist_ok=True)
+
     f_out = "spike_trains_%.1f_linear.npz"%place_cell_ratio if linear else "spike_trains_%.1f.npz"%place_cell_ratio; ordered = True
     #f_out = "intermediate_spike_trains_%.1f_linear.npz"%place_cell_ratio if linear else "intermediate_spike_trains_%.1f.npz"%place_cell_ratio; ordered = False
 
-    spike_trains = generate_spike_train(n_neurons, place_cell_ratio, linear=linear, ordered=ordered)
+    spike_trains = generate_spike_train(n_neurons, place_cell_ratio, linear=linear, ordered=ordered, dir_name=gen_spike_dir_name)
     spike_trains = refractoriness(spike_trains)  # clean spike train (based on refractory period)
 
-    npzf_name = os.path.join(base_path, "files", f_out)
+    npzf_name = os.path.join(gen_spike_dir_name, f_out)
     np.savez(npzf_name, *spike_trains)

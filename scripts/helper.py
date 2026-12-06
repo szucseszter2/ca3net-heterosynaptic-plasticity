@@ -226,7 +226,7 @@ def save_vars(SM, RM, StateM, subset, seed, f_name="sim_vars_PC"):
         pickle.dump(results, f, protocol=pickle.HIGHEST_PROTOCOL)
 
 
-def save_PSD(f_PC, Pxx_PC, f_BC, Pxx_BC, f_LFP, Pxx_LFP, seed, f_name="PSD"):
+def save_PSD(f_PC, Pxx_PC, f_BC, Pxx_BC, f_LFP, Pxx_LFP, seed, f_name="PSD", path = "files", alt_path = "files"):
     """
     Saves PSDs for PC and BC pop as well as LFP
     :params: f*, Pxx*: freqs and PSD (see `analyse_rate()` and `analyse_estimated_LFP()`)
@@ -235,12 +235,12 @@ def save_PSD(f_PC, Pxx_PC, f_BC, Pxx_BC, f_LFP, Pxx_LFP, seed, f_name="PSD"):
     """
 
     results = {"f_PC":f_PC, "Pxx_PC":Pxx_PC, "f_BC":f_BC, "Pxx_BC":Pxx_BC, "f_LFP":f_LFP, "Pxx_LFP":Pxx_LFP}
-    pklf_name = os.path.join(base_path, "files", "%s_%s.pkl"%(f_name, seed))
+    pklf_name = os.path.join(path, alt_path, "%s_%s.pkl"%(f_name, seed))
     with open(pklf_name, "wb") as f:
         pickle.dump(results, f, protocol=pickle.HIGHEST_PROTOCOL)
 
 
-def save_TFR(f_PC, coefs_PC, f_BC, coefs_BC, f_LFP, coefs_LFP, seed, f_name="TFR"):
+def save_TFR(f_PC, coefs_PC, f_BC, coefs_BC, f_LFP, coefs_LFP, seed, f_name="TFR", path="files", alt_path="files"):
     """
     Saves TFR for PC and BC pop as well as LFP
     :params: f*, coefs*: freqs and coefficients (see `calc_TFR()`)
@@ -249,12 +249,12 @@ def save_TFR(f_PC, coefs_PC, f_BC, coefs_BC, f_LFP, coefs_LFP, seed, f_name="TFR
     """
 
     results = {"f_PC":f_PC, "coefs_PC":coefs_PC, "f_BC":f_BC, "coefs_BC":coefs_BC, "f_LFP":f_LFP, "coefs_LFP":coefs_LFP}
-    pklf_name = os.path.join(base_path, "files", "%s_%s.pkl"%(f_name, seed))
+    pklf_name = os.path.join(path, alt_path, "%s_%s.pkl"%(f_name, seed))
     with open(pklf_name, "wb") as f:
         pickle.dump(results, f, protocol=pickle.HIGHEST_PROTOCOL)
 
 
-def save_LFP(t, LFP, seed, f_name="LFP"):
+def save_LFP(t, LFP, seed, f_name="LFP", path = "files", alt_path= "files"):
     """
     Saves estimated LFP
     :params: t, LFP: time and LFP (see `analyse_estimated_LFP()`)
@@ -263,12 +263,12 @@ def save_LFP(t, LFP, seed, f_name="LFP"):
     """
 
     results = {"t":t, "LFP":LFP}
-    pklf_name = os.path.join(base_path, "files", "%s_%s.pkl"%(f_name, seed))
+    pklf_name = os.path.join(path, alt_path, "%s_%s.pkl"%(f_name, seed))
     with open(pklf_name, "wb") as f:
         pickle.dump(results, f, protocol=pickle.HIGHEST_PROTOCOL)
 
 
-def save_replay_analysis(replay, replay_results, seed, f_name="replay"):
+def save_replay_analysis(replay, replay_results, seed, f_name="replay", path= "files", alt_path="files"):
     """
     Saves estimated LFP
     :params: replay: 1/nan for detected/undetected replay
@@ -278,7 +278,8 @@ def save_replay_analysis(replay, replay_results, seed, f_name="replay"):
     """
 
     results = {"replay":replay, "replay_results":replay_results}
-    pklf_name = os.path.join(base_path, "files", "%s_%s.pkl"%(f_name, seed))
+    os.makedirs(os.path.join(path, alt_path),exist_ok=True)
+    pklf_name = os.path.join(path, alt_path, "%s_%s.pkl"%(f_name, seed))
     with open(pklf_name, "wb") as f:
         pickle.dump(results, f, protocol=pickle.HIGHEST_PROTOCOL)
 
@@ -601,6 +602,7 @@ def calc_LFP_TFR(seed):
     pklf_name = os.path.join(base_path, "files", "LFP_TFR_%s.pkl" % seed)
     with open(pklf_name, "wb") as f:
         pickle.dump(results, f, protocol=pickle.HIGHEST_PROTOCOL)
+
 
 
 #if __name__ == "__main__":

@@ -14,7 +14,8 @@ from helper import _avg_rate
 
 sns.set(style="ticks", context="notebook")
 base_path = os.path.sep.join(os.path.abspath(__file__).split(os.path.sep)[:-2])
-fig_dir = os.path.join(base_path, "figures")
+fig_dir = os.path.join(base_path, "figures_10_08_het_while_8e-2_t_x5_01_wmax_x10_test")  # name of the folder where the figures will be saved (change if you want to save in a different folder)
+os.makedirs(fig_dir, exist_ok=True)
 
 nPCs = 8000
 nBCs = 150
@@ -23,7 +24,7 @@ spike_th_PC = -3.25524288  # (re-optimized by Szabolcs)
 spike_th_BC = -34.78853881  # (re-optimized by Szabolcs)
 
 
-def plot_raster(spike_times, spiking_neurons, rate, hist, slice_idx, color_, multiplier_):
+def plot_raster(spike_times, spiking_neurons, rate, hist, slice_idx, color_, multiplier_, fig_path= fig_dir, alt_dir="results"):
     """
     Saves figure with raster plot and NEST like rate below
     :param spike_times, spiking_neurons: used for raster plot (see `detect_oscillation.py/preprocess_monitors()`)
@@ -74,11 +75,11 @@ def plot_raster(spike_times, spiking_neurons, rate, hist, slice_idx, color_, mul
     plt.yscale("log")
 
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "%.2f.png" % multiplier_)
+    fig_name = os.path.join(fig_path, alt_dir, "%.2f.png" % multiplier_)
     fig.savefig(fig_name)
 
 
-def plot_posterior_trajectory(X_posterior, fitted_path, R, fig_name, temporal_res=10):
+def plot_posterior_trajectory(X_posterior, fitted_path, R, fig_name, fig_path=fig_dir, temporal_res=10):
     """
     Saves plot with the posterior distribution Pr(x|spikes) and fitted trajectory
     :param X_posterior: posterior matrix (see `bayesian_decoding.py`)
@@ -101,11 +102,16 @@ def plot_posterior_trajectory(X_posterior, fitted_path, R, fig_name, temporal_re
     ax.set_xlabel("Time (ms)")
     ax.set_ylabel("Sampled position")
 
-    fig.savefig(fig_name)
+    #os.makedirs(os.path.dirname(fig_path), exist_ok=True)
+    os.makedirs(fig_path, exist_ok = True)
+    path = os.path.join(fig_path, fig_name )
+    fig.savefig(path)
     plt.close(fig)
+    #fig.savefig(fig_name)
+    #plt.close(fig)
 
 
-def plot_PSD(rate, rate_ac, f, Pxx, title_, color_, multiplier_):
+def plot_PSD(rate, rate_ac, f, Pxx, title_, color_, multiplier_, fig_path=fig_dir, alt_dir="figures"):
     """
     Saves figure with rate, its autocorrelation and PSD
     :param rate: firing rate - precalculated by `detect_oscillation.py/preprocess_spikes()`
@@ -173,11 +179,13 @@ def plot_PSD(rate, rate_ac, f, Pxx, title_, color_, multiplier_):
 
     sns.despine()
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "%.2f_%s.png" % (multiplier_, title_))
+
+    os.makedirs(os.path.dirname(fig_path), exist_ok=True)
+    fig_name = os.path.join(fig_path, alt_dir, "%.2f_%s.png" % (multiplier_, title_))
     fig.savefig(fig_name)
 
 
-def plot_TFR(coefs, freqs, title_, fig_name):
+def plot_TFR(coefs, freqs, title_, fig_name, fig_path=fig_dir):
     """
     Saves figure with time frequency representation
     :param coefs, freqs: coefficients from wavelet transform and frequencies used (see `pywt.cwt()`
@@ -195,8 +203,10 @@ def plot_TFR(coefs, freqs, title_, fig_name):
     ax.set_xlabel("Time (ms)")
     ax.set_ylabel("Frequency (Hz)")
     ax.set_yticks(np.arange(0, 300, 20)); ax.set_yticklabels(["%.1f" % i for i in freqs[::20].copy()])
-
-    fig.savefig(fig_name)
+    print("------------------\n"+fig_name+"\n----------------------------------------------")
+    os.makedirs(os.path.dirname(fig_path), exist_ok=True)
+    path = os.path.join(fig_path, fig_name, "%s.png" % (title_))
+    fig.savefig(path)
     plt.close(fig)
 
 
@@ -223,7 +233,7 @@ def _select_subset(selection, ymin, ymax):
     return subset
 
 
-def plot_zoomed(spike_times, spiking_neurons, rate, title_, color_, multiplier_, PC_pop=True, StateM=None, selection=None):
+def plot_zoomed(spike_times, spiking_neurons, rate, title_, color_, multiplier_, PC_pop=True, StateM=None, selection=None, fig_path=fig_dir, alt_dir="figures"):
     """
     Saves figure with zoomed in raster, rate and optionally a trace (last 100ms)
     :param spike_times, spiking_neurons: used for raster plot - precalculated by `detect_oscillation.py/preprocess_spikes()`
@@ -313,14 +323,15 @@ def plot_zoomed(spike_times, spiking_neurons, rate, title_, color_, multiplier_,
         ax3.legend()
 
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "%.2f_%s_zoomed.png" % (multiplier_, title_))
+    fig_name = os.path.join(fig_path, alt_dir, "%.2f_%s_zoomed.png" % (multiplier_, title_))
+    os.makedirs(os.path.join(fig_path, alt_dir), exist_ok=True)
     fig.savefig(fig_name)
 
     if PC_pop:
          return subset
 
 
-def plot_detailed(StateM, subset, multiplier_, plot_adaptation=True):
+def plot_detailed(StateM, subset, multiplier_, plot_adaptation=True, fig_path=fig_dir, alt_dir="figures"):
     """
     Saves figure with more detailes about some selected neurons
     :param StateM: Brian2 StateMonitor object
@@ -370,11 +381,12 @@ def plot_detailed(StateM, subset, multiplier_, plot_adaptation=True):
 
     sns.despine()
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "%.2f_PC_population_zoomed_detailed.png" % multiplier_)
+    fig_name = os.path.join(fig_path, alt_dir, "%.2f_PC_population_zoomed_detailed.png" % multiplier_)
+    os.makedirs(os.path.join(fig_path, alt_dir), exist_ok=True)
     fig.savefig(fig_name)
 
 
-def plot_LFP(t, LFP, f, Pxx, multiplier_):
+def plot_LFP(t, LFP, f, Pxx, multiplier_, fig_path=fig_dir, alt_dir="figures"):
     """
     Saves plot of the estimated LFP and it's power spectrum (see `detect_oscillations.py/analyse_estimated_LFP()`)
     :param t: time vector used for the plot
@@ -420,7 +432,7 @@ def plot_LFP(t, LFP, f, Pxx, multiplier_):
 
     sns.despine()
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "%.2f_LFP.png" % multiplier_)
+    fig_name = os.path.join(fig_path, alt_dir, "%.2f_LFP.png" % multiplier_)
     fig.savefig(fig_name)
 
 
@@ -536,7 +548,7 @@ def plot_STDP_rule(taup, taum, Ap, Am, save_name):
     fig.savefig(fig_name)
 
 
-def plot_wmx(wmx, save_name):
+def plot_wmx(wmx, save_name, fig_path=fig_dir, alt_path="figures"):
     """
     Saves figure with the weight matrix
     :param wmx: numpy array representing the weight matrix
@@ -551,11 +563,12 @@ def plot_wmx(wmx, save_name):
     ax.set_xlabel("Target neuron")
     ax.set_ylabel("Source neuron")
 
-    fig_name = os.path.join(fig_dir, "%s.png" % save_name)
+    fig_name = os.path.join(fig_path, alt_path, "%s.png" % save_name)
+    os.makedirs(os.path.dirname(fig_name), exist_ok=True)
     fig.savefig(fig_name)
 
 
-def plot_wmx_avg(wmx, n_pops, save_name):
+def plot_wmx_avg(wmx, n_pops, save_name, fig_path=fig_dir, alt_path="figures"):
     """
     Saves figure with the averaged weight matrix (better view as a whole)
     :param wmx: numpy array representing the weight matrix
@@ -581,11 +594,12 @@ def plot_wmx_avg(wmx, n_pops, save_name):
     ax.set_xlabel("Target neuron")
     ax.set_ylabel("Source neuron")
 
-    fig_name = os.path.join(fig_dir, "%s.png" % save_name)
+    fig_name = os.path.join(fig_path, alt_path, "%s.png" % save_name)
+    os.makedirs(os.path.dirname(fig_name), exist_ok=True)
     fig.savefig(fig_name)
 
 
-def plot_w_distr(wmx, save_name):
+def plot_w_distr(wmx, save_name, fig_path=fig_dir, alt_path="figures"):
     """
     Saves figure with the distribution of the weights
     :param wmx: numpy array representing the weight matrix
@@ -596,11 +610,25 @@ def plot_w_distr(wmx, save_name):
     wmx_nonzero = wmx[np.nonzero(wmx)]
     log10wmx_nonzero = np.log10(wmx_nonzero)
     print("mean(nonzero weights): %s (nS)" % np.mean(wmx_nonzero))
+    q1, q2, q3, q4, q5, q6, q7=np.percentile(wmx_nonzero, [25, 50, 75, 90, 95, 99, 99.5])
 
     fig = plt.figure(figsize=(10, 8))
 
     ax = fig.add_subplot(2, 1, 1)
     ax.hist(wmx_nonzero, bins=150)
+
+    ax.axvline(q1, color="black", linestyle="--", label=f"Q1:25% {q1:.2f}")
+    ax.axvline(q2, color="black", linestyle="--", label=f"Q2:50% {q2:.2f}")
+    ax.axvline(q3, color="black", linestyle="--", label=f"Q3:75% {q3:.2f}")
+    ax.axvline(q4, color="black", linestyle="--", label=f"Q4:90% {q4:.2f}")
+    ax.axvline(q5, color="black", linestyle="--", label=f"Q5:95% {q5:.2f}")
+    ax.axvline(q6, color="black", linestyle="--", label=f"Q6:99% {q6:.2f}")
+    ax.axvline(q7, color="black", linestyle="--", label=f"Q7:99.5% {q7:.2f}")
+
+
+
+    ax.legend()
+
     ax.set_title("Distribution of synaptic weights")
     ax.set_xlabel("Synaptic weights (nS)")
     ax.set_ylabel("Count")
@@ -615,9 +643,17 @@ def plot_w_distr(wmx, save_name):
 
     sns.despine()
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "%s.png" % save_name)
+    fig_name = os.path.join(fig_path, alt_path, "%s.png" % save_name)
+    os.makedirs(os.path.dirname(fig_name), exist_ok=True)
     fig.savefig(fig_name)
 
+    fq=np.count_nonzero(wmx<=q1)
+    sq=np.count_nonzero((wmx>q1)&(wmx<=q2))
+    tq=np.count_nonzero((wmx>q2)&(wmx<=q3))
+    fq=np.count_nonzero((wmx>q3)&(wmx<=q4))
+    tp=np.count_nonzero(wmx>q4)
+
+    print(f"{fq},{sq},{tq},{fq},{tp}")
 
 def save_selected_w(wmx, selection):
     """
@@ -628,7 +664,7 @@ def save_selected_w(wmx, selection):
     return {i:wmx[:, i] for i in selection}
 
 
-def plot_weights(incomming_weights, save_name):
+def plot_weights(incomming_weights, save_name, fig_path=fig_dir, alt_path="figures"):
     """
     Saves figure with some selected weights
     :param incomming_weights: dictionary storing the input weights of some neurons (see `save_selected_w()`)
@@ -646,11 +682,12 @@ def plot_weights(incomming_weights, save_name):
     ax.set_xlim([0, nPCs])
     ax.legend()
 
-    fig_name = os.path.join(fig_dir, "%s.png" % save_name)
+    fig_name = os.path.join(fig_path, alt_path, "%s.png" % save_name)
+    os.makedirs(os.path.dirname(fig_name), exist_ok=True)
     fig.savefig(fig_name)
 
 
-def plot_summary_replay(multipliers, replay, rates_PC, rates_BC):
+def plot_summary_replay(multipliers, replay, rates_PC, rates_BC, fig_path= fig_dir, alt_path="results"):
     """
     Saves summary figure with replay (1/non) and avg. firing rates
     :param multipliers: wmx multipliers
@@ -660,37 +697,42 @@ def plot_summary_replay(multipliers, replay, rates_PC, rates_BC):
 
     fig = plt.figure(figsize=(10, 8))
 
+    """
     ax = fig.add_subplot(2, 1, 1)
     sns.despine(ax=ax)
     ax.plot(multipliers, replay, "b-", linewidth=2, marker="*")
-    ax.set_title("Replay")
+    ax.set_title("Replay", fontsize=22)
     ax.set_xlim([multipliers[0], multipliers[-1]])
-    ax.set_xticks(multipliers); ax.set_xticklabels(multipliers)
-    ax.set_ylabel("Time (ms)")
-
-    ax2 = fig.add_subplot(2, 1, 2)
+    ax.set_xticks(multipliers); ax.set_xticklabels(multipliers, fontsize=18)
+    ax.set_ylabel("Time (ms)", fontsize=18)
+    ax.tick_params(axis='both', labelsize=18)
+    """
+    
+    ax2 = fig.add_subplot(1, 1, 1)
     ax3 = ax2.twinx()
     sns.despine(ax=ax2)
     sns.despine(ax=ax3, right=False)
     ax2.plot(multipliers, rates_PC, "b-", linewidth=2, marker="*", label="PC rate")
-    ax2.set_ylabel(ylabel="PC rate (Hz)", color="blue")
+    ax2.set_ylabel(ylabel="PC rate (Hz)", color="blue", fontsize=18)
     ax3.plot(multipliers, rates_BC, "g-", linewidth=2, marker="*", label="BC rate")
-    ax3.set_ylabel(ylabel="BC rate (Hz)", color="green")
-    ax2.set_xlabel("Scale factors")
+    ax3.set_ylabel(ylabel="BC rate (Hz)", color="green", fontsize=18)
+    ax2.set_xlabel("Learning time (s)", fontsize=18)
     ax2.set_xlim([multipliers[0], multipliers[-1]])
-    ax2.set_xticks(multipliers); ax2.set_xticklabels(multipliers)
-    ax2.set_title("Mean firing rates")
+    ax2.set_xticks(multipliers); ax2.set_xticklabels(multipliers, fontsize=18)
+    ax2.tick_params(axis='both', labelsize=18)
+    ax3.tick_params(axis='both', labelsize=18)
+    ax2.set_title("Mean firing rates", fontsize=22)
     h2, l2 = ax2.get_legend_handles_labels()
     h3, l3 = ax3.get_legend_handles_labels()
-    ax2.legend(h2+h3, l2+l3)
+    ax2.legend(h2+h3, l2+l3, fontsize='large')
 
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "replay_rate.png")
+    fig_name = os.path.join(fig_path, alt_path, "replay_rate.png")
     fig.savefig(fig_name)
     plt.close(fig)
 
 
-def plot_summary_ripple(multipliers, ripple_freqs_PC, ripple_freqs_BC, ripple_freqs_LFP, ripple_powers_PC, ripple_powers_BC, ripple_powers_LFP):
+def plot_summary_ripple(multipliers, ripple_freqs_PC, ripple_freqs_BC, ripple_freqs_LFP, ripple_powers_PC, ripple_powers_BC, ripple_powers_LFP, fig_path= fig_dir, alt_path="results"):
     """
     Saves summary figure with ripple freq. and power
     :param multipliers: wmx multipliers
@@ -705,14 +747,16 @@ def plot_summary_ripple(multipliers, ripple_freqs_PC, ripple_freqs_BC, ripple_fr
     ax2 = ax.twinx()
     ax2.plot(multipliers, ripple_powers_PC, "r-", linewidth=2, marker="*", label="ripple power (PC)")
     ax.set_xlim([multipliers[0], multipliers[-1]])
-    ax.set_xticks(multipliers); ax.set_xticklabels(multipliers)
-    ax.set_ylabel(ylabel="Frequency (Hz)", color="blue")
-    ax2.set_ylabel(ylabel="Power (%)", color="red")
+    ax.set_xticks(multipliers); ax.set_xticklabels(multipliers, fontsize=18)
+    ax.set_ylabel(ylabel="Frequency (Hz)", color="blue", fontsize=18)
+    ax.tick_params(axis='both', labelsize=18)
+    ax2.set_ylabel(ylabel="Power (%)", color="red", fontsize=18)
     ax2.set_ylim([0, 100])
-    ax.set_title("Ripple oscillation")
+    ax2.tick_params(axis='both', labelsize=18)
+    ax.set_title("Ripple oscillation", fontsize=22)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(h1+h2, l1+l2)
+    ax.legend(h1+h2, l1+l2, fontsize = "large", loc='upper right')
 
 
     ax3 = fig.add_subplot(3, 1, 2)
@@ -720,37 +764,41 @@ def plot_summary_ripple(multipliers, ripple_freqs_PC, ripple_freqs_BC, ripple_fr
     ax4 = ax3.twinx()
     ax4.plot(multipliers, ripple_powers_BC, "r-", linewidth=2, marker="*", label="ripple power (BC)")
     ax3.set_xlim([multipliers[0], multipliers[-1]])
-    ax3.set_xticks(multipliers); ax3.set_xticklabels(multipliers)
-    ax3.set_ylabel(ylabel="Frequency (Hz)", color="green")
-    ax4.set_ylabel(ylabel="Power (%)", color="red")
+    ax3.set_xticks(multipliers); ax3.set_xticklabels(multipliers, fontsize=18)
+    ax3.tick_params(axis='both', labelsize=18)
+    ax3.set_ylabel(ylabel="Frequency (Hz)", color="green", fontsize=18)
+    ax4.set_ylabel(ylabel="Power (%)", color="red", fontsize=18)
+    ax4.tick_params(axis='both', labelsize=18)
     ax4.set_ylim([0, 100])
     h3, l3 = ax3.get_legend_handles_labels()
     h4, l4 = ax4.get_legend_handles_labels()
-    ax3.legend(h3+h4, l3+l4)
+    ax3.legend(h3+h4, l3+l4, fontsize='large', loc='upper right')
 
     ax5 = fig.add_subplot(3, 1, 3)
     ax5.plot(multipliers, ripple_freqs_LFP, color="purple", linewidth=2, marker="o", label="ripple freq (LFP)")
     ax6 = ax5.twinx()
     ax6.plot(multipliers, ripple_powers_LFP,  "r-", linewidth=2, marker="*", label="ripple power (LFP)")
     ax5.set_xlim([multipliers[0], multipliers[-1]])
-    ax5.set_xticks(multipliers); ax5.set_xticklabels(multipliers)
-    ax5.set_ylabel(ylabel="Frequency (Hz)", color="purple")
-    ax6.set_ylabel(ylabel="Power (%)", color="red")
+    ax5.set_xticks(multipliers); ax5.set_xticklabels(multipliers, fontsize=18)
+    ax5.set_ylabel(ylabel="Frequency (Hz)", color="purple", fontsize=18)
+    ax5.tick_params(axis='both', labelsize=18)
+    ax6.set_ylabel(ylabel="Power (%)", color="red", fontsize=18)
     ax6.set_ylim([0, 100])
-    ax5.set_xlabel("Scale factors")
+    ax6.tick_params(axis='both', labelsize=18)
+    ax5.set_xlabel("Learning time (s)", fontsize=18)
     h5, l5 = ax5.get_legend_handles_labels()
     h6, l6 = ax6.get_legend_handles_labels()
-    ax5.legend(h5+h6, l5+l6)
+    ax5.legend(h5+h6, l5+l6, fontsize='large', loc='upper right')
 
     sns.despine(right=False)
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "ripple.png")
+    fig_name = os.path.join(fig_path, alt_path, "ripple.png")
     fig.savefig(fig_name)
     plt.close(fig)
 
 
 def plot_summary_gamma(multipliers, gamma_freqs_PC, gamma_freqs_BC, gamma_freqs_LFP,
-                       gamma_powers_PC, gamma_powers_BC, gamma_powers_LFP):
+                       gamma_powers_PC, gamma_powers_BC, gamma_powers_LFP, fig_path= fig_dir, alt_path="results"):
     """
     Saves summary figure with ripple freq. and power
     :param multipliers: wmx multipliers
@@ -767,14 +815,16 @@ def plot_summary_gamma(multipliers, gamma_freqs_PC, gamma_freqs_BC, gamma_freqs_
     ax2 = ax.twinx()
     ax2.plot(multipliers, gamma_powers_PC, "r-", linewidth=2, marker="*", label="gamma power (PC)")
     ax.set_xlim([multipliers[0], multipliers[-1]])
-    ax.set_xticks(multipliers); ax.set_xticklabels(multipliers)
-    ax.set_ylabel(ylabel="Frequency (Hz)", color="blue")
-    ax2.set_ylabel(ylabel="Power (%)", color="red")
+    ax.set_xticks(multipliers); ax.set_xticklabels(multipliers, fontsize=18)
+    ax.tick_params(axis='both', labelsize=18)
+    ax.set_ylabel(ylabel="Frequency (Hz)", color="blue", fontsize=18)
+    ax2.set_ylabel(ylabel="Power (%)", color="red", fontsize=18)
+    ax2.tick_params(axis='both', labelsize=18)
     ax2.set_ylim([0, 100])
-    ax.set_title("Gamma oscillation")
+    ax.set_title("Gamma oscillation", fontsize=22)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(h1+h2, l1+l2)
+    ax.legend(h1+h2, l1+l2, fontsize='large')
 
 
     ax3 = fig.add_subplot(3, 1, 2)
@@ -782,36 +832,40 @@ def plot_summary_gamma(multipliers, gamma_freqs_PC, gamma_freqs_BC, gamma_freqs_
     ax4 = ax3.twinx()
     ax4.plot(multipliers, gamma_powers_BC, "r-", linewidth=2, marker="*", label="gamma power (BC)")
     ax3.set_xlim([multipliers[0], multipliers[-1]])
-    ax3.set_xticks(multipliers); ax3.set_xticklabels(multipliers)
-    ax3.set_ylabel(ylabel="Frequency (Hz)", color="green")
-    ax4.set_ylabel(ylabel="Power (%)", color="red")
+    ax3.set_xticks(multipliers); ax3.set_xticklabels(multipliers, fontsize=18)
+    ax3.tick_params(axis='both', labelsize=18)
+    ax3.set_ylabel(ylabel="Frequency (Hz)", color="green", fontsize=18)
+    ax4.set_ylabel(ylabel="Power (%)", color="red", fontsize=18)
+    ax4.tick_params(axis='both', labelsize=18)
     ax4.set_ylim([0, 100])
     h3, l3 = ax3.get_legend_handles_labels()
     h4, l4 = ax4.get_legend_handles_labels()
-    ax3.legend(h3+h4, l3+l4)
+    ax3.legend(h3+h4, l3+l4, fontsize='large')
 
     ax5 = fig.add_subplot(3, 1, 3)
     ax5.plot(multipliers, gamma_freqs_LFP, color="purple", linewidth=2, marker="o", label="gamma freq (LFP)")
     ax6 = ax5.twinx()
     ax6.plot(multipliers, gamma_powers_LFP, "r-", linewidth=2, marker="*", label="gamma power (LFP)")
     ax5.set_xlim([multipliers[0], multipliers[-1]])
-    ax5.set_xticks(multipliers); ax5.set_xticklabels(multipliers)
-    ax5.set_ylabel(ylabel="Frequency (Hz)", color="purple")
-    ax6.set_ylabel(ylabel="Power (%)", color="red")
+    ax5.set_xticks(multipliers); ax5.set_xticklabels(multipliers, fontsize=18)
+    ax5.set_ylabel(ylabel="Frequency (Hz)", color="purple", fontsize=18)
+    ax5.tick_params(axis='both', labelsize=18)
+    ax6.set_ylabel(ylabel="Power (%)", color="red", fontsize=18)
+    ax6.tick_params(axis='both', labelsize=18)
     ax6.set_ylim([0, 100])
-    ax5.set_xlabel("Scale factors")
+    ax5.set_xlabel("Learning time (s)", fontsize=18)
     h5, l5 = ax5.get_legend_handles_labels()
     h6, l6 = ax6.get_legend_handles_labels()
-    ax5.legend(h5+h6, l5+l6)
+    ax5.legend(h5+h6, l5+l6, fontsize='large')
 
     sns.despine(right=False)
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "gamma.png")
+    fig_name = os.path.join(fig_path, alt_path, "gamma.png")
     fig.savefig(fig_name)
     plt.close(fig)
 
 
-def plot_summary_AC(multipliers, max_acs_PC, max_acs_BC, max_acs_ripple_PC, max_acs_ripple_BC):
+def plot_summary_AC(multipliers, max_acs_PC, max_acs_BC, max_acs_ripple_PC, max_acs_ripple_BC, fig_path=fig_dir, alt_path="results"):
     """
     Saves summary figure with maximum autocorrelations
     :param multipliers: wmx multipliers
@@ -826,22 +880,24 @@ def plot_summary_AC(multipliers, max_acs_PC, max_acs_BC, max_acs_ripple_PC, max_
     ax.plot(multipliers, max_acs_PC, "b-", linewidth=2, marker="*", label="PC")
     ax.plot(multipliers, max_acs_BC, "g-", linewidth=2, marker="*", label="BC")
     ax.set_xlim([multipliers[0], multipliers[-1]])
-    ax.set_xticks(multipliers); ax.set_xticklabels(multipliers)
-    ax.set_title("Maximum autocerrelations")
+    ax.set_xticks(multipliers); ax.set_xticklabels(multipliers, fontsize=18)
+    ax.tick_params(axis='both', labelsize=18)
+    ax.set_title("Maximum autocorrelations", fontsize=22)
     ax.legend()
 
     ax2 = fig.add_subplot(2, 1, 2)
     ax2.plot(multipliers, max_acs_ripple_PC, "b-", linewidth=2, marker="*", label="PC")
     ax2.plot(multipliers, max_acs_ripple_BC, "g-", linewidth=2, marker="*", label="BC")
     ax2.set_xlim([multipliers[0], multipliers[-1]])
-    ax2.set_xticks(multipliers); ax2.set_xticklabels(multipliers)
-    ax2.set_title("Maximum autocerrelations in ripple range")
-    ax2.set_xlabel("Scale factors")
+    ax2.set_xticks(multipliers); ax2.set_xticklabels(multipliers, fontsize=18)
+    ax.tick_params(axis='both', labelsize=18)
+    ax2.set_title("Maximum autocorrelations in ripple range", fontsize=22)
+    ax2.set_xlabel("Learning time (s)", fontsize=18)
     ax2.legend()
 
     sns.despine()
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "autocorrelations.png")
+    fig_name = os.path.join(fig_path, alt_path,  "autocorrelations.png")
     fig.savefig(fig_name)
     plt.close(fig)
 
@@ -862,18 +918,18 @@ def plot_summary_BC(freqs, powers, xlabel, xticklabels, ylabel, yticklabels, sav
     fig.colorbar(i)
     ax.set_title("Ripple oscillation freq. in BC network (Hz)")
     ax.set_xlabel(xlabel)
-    ax.set_xticks(np.arange(0, len(xticklabels))); ax.set_xticklabels(xticklabels)
+    ax.set_xticks(np.arange(0, len(xticklabels))); ax.set_xticklabels(xticklabels, fontsize=18)
     ax.set_ylabel(ylabel)
-    ax.set_yticks(np.arange(0, len(yticklabels))); ax.set_yticklabels(yticklabels)
+    ax.set_yticks(np.arange(0, len(yticklabels))); ax.set_yticklabels(yticklabels, fontsize=18)
 
     ax2 = fig.add_subplot(1, 2, 2)
     i2 = ax2.imshow(powers, cmap=plt.get_cmap("jet"), origin="lower", aspect="auto", interpolation=None)
     fig.colorbar(i2); i2.set_clim(0, 100)
     ax2.set_title("Ripple oscillation power in BC network")
     ax2.set_xlabel(xlabel)
-    ax2.set_xticks(np.arange(0, len(xticklabels))); ax2.set_xticklabels(xticklabels)
+    ax2.set_xticks(np.arange(0, len(xticklabels))); ax2.set_xticklabels(xticklabels, fontsize=18)
     ax2.set_ylabel(ylabel)
-    ax2.set_yticks(np.arange(0, len(yticklabels))); ax2.set_yticklabels(yticklabels)
+    ax2.set_yticks(np.arange(0, len(yticklabels))); ax2.set_yticklabels(yticklabels, fontsize=18)
 
     fig.tight_layout()
     fig_name = os.path.join(fig_dir, "%s.png" % save_name)

@@ -237,6 +237,7 @@ def analyse_results(SM_PC, SM_BC, RM_PC, RM_BC, selection, StateM_PC, StateM_BC,
         plot_zoomed(spike_times_BC, spiking_neurons_BC, rate_BC, "BC_population", "green",
                     multiplier_=multiplier, PC_pop=False, StateM=StateM_BC)
         plot_detailed(StateM_PC, subset, multiplier_=multiplier)
+        
 
         if not linear:
             slice_idx = []
